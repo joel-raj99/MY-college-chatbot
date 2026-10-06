@@ -250,6 +250,38 @@
           "text": "Our annual tuition fees are: B.Tech CSE (₹1,50,000), B.Tech Data Science (₹1,60,000), B.Tech ECE (₹1,40,000), MBA (₹2,00,000), and MCA (₹1,20,000). Installment options and educational loans are available."
         }
       ]
+    },
+    {
+      "id": "l-1791226953281",
+      "name": "joel",
+      "email": "joel@gmail.com",
+      "phone": "9566593695",
+      "course": "B.Tech - Artifical and Data structure  ",
+      "status": "New",
+      "notes": "Enquiry generated online. Interested in: B.Tech - Artifical and Data structure  ",
+      "createdAt": "2026-10-05T19:02:33.281Z",
+      "chatHistory": [
+        {
+          "sender": "bot",
+          "text": "Hi joel! Welcome to the Sandhiya Arts & science  admission helpline. I see you are interested in the **B.Tech - Artifical and Data structure  ** program. \n        \nHow can I assist you with your admissions today? You can ask about fees, hostel facilities, scholarships, eligibility, or placement details!"
+        },
+        {
+          "sender": "user",
+          "text": "What are the fees for B.Tech - Artifical and Data structure  ?"
+        },
+        {
+          "sender": "bot",
+          "text": "Our annual tuition fees are: B.Tech CSE (₹1,50,000), B.Tech Data Science (₹1,60,000), B.Tech ECE (₹1,40,000), MBA (₹2,00,000), and MCA (₹1,20,000). Installment options and educational loans are available."
+        },
+        {
+          "sender": "user",
+          "text": "What are the fees for B.Tech - Artifical and Data structure  ?"
+        },
+        {
+          "sender": "bot",
+          "text": "Our annual tuition fees are: B.Tech CSE (₹1,50,000), B.Tech Data Science (₹1,60,000), B.Tech ECE (₹1,40,000), MBA (₹2,00,000), and MCA (₹1,20,000). Installment options and educational loans are available."
+        }
+      ]
     }
   ]
 }
