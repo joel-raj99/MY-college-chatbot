@@ -165,10 +165,26 @@ ${(keywords || []).map(kw => `- Topic "${kw.keyword}": ${kw.reply}`).join('\n')}
     if (!usedAI) {
       const cleanMsg = message.toLowerCase().trim();
       
-      // Look for custom keywords in database
+      // Look for custom keywords in database (prioritize specific/longer keywords over general ones)
+      const sortedKeywords = [...keywords].sort((a, b) => (b.keyword?.length || 0) - (a.keyword?.length || 0));
       let bestMatch = null;
-      for (const kw of keywords) {
-        if (cleanMsg.includes(kw.keyword.toLowerCase())) {
+      for (const kw of sortedKeywords) {
+        const kwLower = kw.keyword.toLowerCase().trim();
+        // Exact substring match
+        if (cleanMsg.includes(kwLower)) {
+          bestMatch = kw;
+          break;
+        }
+        // Normalized hyphen/space match (e.g., "fees - aids", "fees aids")
+        const normKw = kwLower.replace(/[\s\-_]+/g, ' ');
+        const normMsg = cleanMsg.replace(/[\s\-_]+/g, ' ');
+        if (normMsg.includes(normKw)) {
+          bestMatch = kw;
+          break;
+        }
+        // Multi-part match (e.g. query has "fees" and "mathematics")
+        const parts = kwLower.split(/[\s\-_]+/).filter(Boolean);
+        if (parts.length > 1 && parts.every(part => cleanMsg.includes(part))) {
           bestMatch = kw;
           break;
         }

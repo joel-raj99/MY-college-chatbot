@@ -17,7 +17,7 @@ export default function AdminPanel() {
   const [collegeDetailsForm, setCollegeDetailsForm] = useState({
     name: '', tagline: '', description: '', location: '', email: '', phone: ''
   });
-  const [newCourse, setNewCourse] = useState({ name: '', duration: '4 Years', fees: '', eligibility: '' });
+  const [newCourse, setNewCourse] = useState({ name: '', duration: '3 Years', fees: '', eligibility: '' });
   const [newFacility, setNewFacility] = useState({ name: '', description: '' });
   const [newDate, setNewDate] = useState({ event: '', date: '' });
   
@@ -43,26 +43,33 @@ export default function AdminPanel() {
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    let ignore = false;
+    fetch('/api/db')
+      .then(res => {
+        if (!res.ok) throw new Error("Failed to fetch data from database");
+        return res.json();
+      })
+      .then(data => {
+        if (!ignore) {
+          setDb(data);
+          setCollegeDetailsForm(data.collegeInfo);
+          setAiSettingsForm(data.settings);
+          setError(null);
+          setLoading(false);
+        }
+      })
+      .catch(err => {
+        if (!ignore) {
+          console.error(err);
+          setError(err.message);
+          setLoading(false);
+        }
+      });
 
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/db');
-      if (!res.ok) throw new Error("Failed to fetch data from database");
-      const data = await res.json();
-      setDb(data);
-      setCollegeDetailsForm(data.collegeInfo);
-      setAiSettingsForm(data.settings);
-      setError(null);
-    } catch (err) {
-      console.error(err);
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
@@ -132,7 +139,7 @@ export default function AdminPanel() {
     const currentCourses = db?.collegeInfo?.courses || [];
     const updatedCourses = [...currentCourses, { ...newCourse, id: `c-${Date.now()}` }];
     const success = await handleAction('update_college_info', { courses: updatedCourses });
-    if (success) setNewCourse({ name: '', duration: '4 Years', fees: '', eligibility: '' });
+    if (success) setNewCourse({ name: '', duration: '3 Years', fees: '', eligibility: '' });
   };
 
   const handleDeleteCourse = async (courseId) => {
@@ -680,7 +687,7 @@ export default function AdminPanel() {
                                 <p className="text-[10px] text-slate-500 mt-1 truncate">{lead.course}</p>
                                 {lead.notes && (
                                   <p className="text-[9px] text-slate-500 italic mt-2 line-clamp-2 leading-relaxed bg-slate-50 p-1.5 rounded">
-                                    "{lead.notes}"
+                                    &quot;{lead.notes}&quot;
                                   </p>
                                 )}
                               </div>

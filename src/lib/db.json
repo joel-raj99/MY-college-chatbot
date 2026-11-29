@@ -14,11 +14,53 @@
     "phone": "+91-9566593695",
     "courses": [
       {
-        "name": "B.Tech - Artifical and Data structure  ",
+        "id": "c-1795960200001",
+        "name": "B.Sc. – Artificial Intelligence and Data Science (AIDS)",
         "duration": "3 Years",
-        "fees": "1,50,000",
-        "eligibility": "Access to 50,000+ print volumes and digital subscriptions to IEEE, ACM, and Springer journals.",
-        "id": "c-1785164264495"
+        "fees": "₹1,50,000",
+        "eligibility": "10+2 qualification with Mathematics or Computer Science as a preferred subject."
+      },
+      {
+        "id": "c-1795960200006",
+        "name": "B.Sc. Computer Science",
+        "duration": "3 Years",
+        "fees": "₹75,000",
+        "eligibility": "10+2 qualification with Mathematics or Computer Science."
+      },
+      {
+        "id": "c-1795960200007",
+        "name": "B.Sc. Information Technology",
+        "duration": "3 Years",
+        "fees": "₹80,000",
+        "eligibility": "10+2 qualification from a recognized board."
+      },
+      {
+        "id": "c-1795960200002",
+        "name": "B.Sc. Mathematics",
+        "duration": "3 Years",
+        "fees": "₹60,000",
+        "eligibility": "10+2 qualification with Mathematics."
+      },
+      {
+        "id": "c-1795960200003",
+        "name": "B.Sc. Physics",
+        "duration": "3 Years",
+        "fees": "₹65,000",
+        "eligibility": "10+2 qualification with Physics and Mathematics."
+      },
+      {
+        "id": "c-1795960200004",
+        "name": "B.Sc. Chemistry",
+        "duration": "3 Years",
+        "fees": "₹65,000",
+        "eligibility": "10+2 qualification with Chemistry as a subject."
+      },
+      {
+        "id": "c-1795960200005",
+        "name": "B.Sc. Biotechnology",
+        "duration": "3 Years",
+        "fees": "₹85,000",
+        "eligibility": "10+2 qualification with Biology or related science subjects."
       }
     ],
     "facilities": [
@@ -66,9 +108,59 @@
   },
   "keywords": [
     {
+      "id": "kw-fees-aids",
+      "keyword": "fees-aids",
+      "reply": "B.Sc. – Artificial Intelligence and Data Science (AIDS) (c-1795960200001) — Duration: 3 Years | Fees: ₹1,50,000 | Eligibility: 10+2 qualification with Mathematics or Computer Science as a preferred subject."
+    },
+    {
+      "id": "kw-fees-mathematics",
+      "keyword": "fees-mathematics",
+      "reply": "B.Sc. Mathematics (c-1795960200002) — Duration: 3 Years | Fees: ₹60,000 | Eligibility: 10+2 qualification with Mathematics."
+    },
+    {
+      "id": "kw-fees-physics",
+      "keyword": "fees-physics",
+      "reply": "B.Sc. Physics (c-1795960200003) — Duration: 3 Years | Fees: ₹65,000 | Eligibility: 10+2 qualification with Physics and Mathematics."
+    },
+    {
+      "id": "kw-fees-chemistry",
+      "keyword": "fees-chemistry",
+      "reply": "B.Sc. Chemistry (c-1795960200004) — Duration: 3 Years | Fees: ₹65,000 | Eligibility: 10+2 qualification with Chemistry as a subject."
+    },
+    {
+      "id": "kw-fees-biotechnology",
+      "keyword": "fees-biotechnology",
+      "reply": "B.Sc. Biotechnology (c-1795960200005) — Duration: 3 Years | Fees: ₹85,000 | Eligibility: 10+2 qualification with Biology or related science subjects."
+    },
+    {
+      "id": "kw-fees-cs",
+      "keyword": "fees-computer science",
+      "reply": "B.Sc. Computer Science (c-1795960200006) — Duration: 3 Years | Fees: ₹75,000 | Eligibility: 10+2 qualification with Mathematics or Computer Science."
+    },
+    {
+      "id": "kw-fees-it",
+      "keyword": "fees-information technology",
+      "reply": "B.Sc. Information Technology (c-1795960200007) — Duration: 3 Years | Fees: ₹80,000 | Eligibility: 10+2 qualification from a recognized board."
+    },
+    {
+      "id": "kw-fees-ai",
+      "keyword": "fees-artificial intelligence",
+      "reply": "B.Sc. – Artificial Intelligence and Data Science (AIDS) (c-1795960200001) — Duration: 3 Years | Fees: ₹1,50,000 | Eligibility: 10+2 qualification with Mathematics or Computer Science as a preferred subject."
+    },
+    {
+      "id": "kw-fees-maths",
+      "keyword": "fees-maths",
+      "reply": "B.Sc. Mathematics (c-1795960200002) — Duration: 3 Years | Fees: ₹60,000 | Eligibility: 10+2 qualification with Mathematics."
+    },
+    {
+      "id": "kw-fees-biotech",
+      "keyword": "fees-biotech",
+      "reply": "B.Sc. Biotechnology (c-1795960200005) — Duration: 3 Years | Fees: ₹85,000 | Eligibility: 10+2 qualification with Biology or related science subjects."
+    },
+    {
       "id": "k1",
       "keyword": "fees",
-      "reply": "Our annual tuition fees are: B.Tech CSE (₹1,50,000), B.Tech Data Science (₹1,60,000), B.Tech ECE (₹1,40,000), MBA (₹2,00,000), and MCA (₹1,20,000). Installment options and educational loans are available."
+      "reply": "Our annual tuition fees are: B.Sc. AIDS (₹1,50,000), B.Sc. Computer Science (₹75,000), B.Sc. Information Technology (₹80,000), B.Sc. Mathematics (₹60,000), B.Sc. Physics (₹65,000), B.Sc. Chemistry (₹65,000), and B.Sc. Biotechnology (₹85,000). Installment options and scholarships are available."
     },
     {
       "id": "k2",
@@ -312,6 +404,30 @@
         {
           "sender": "bot",
           "text": "Here are the important dates for our admission cycle: \n\n• **Applications Open**: August 1, 2026\n• **Early Admission Round Deadline**: November 15, 2026\n• **Scholarship Test Schedule**: January 10, 2027\n• **Regular Application Deadline**: March 31, 2027\n\nMake sure to complete your application before the deadlines!"
+        }
+      ]
+    },
+    {
+      "id": "l-1795967445326",
+      "name": "joelpaulin raj",
+      "email": "joelpaulin99@gmail.com",
+      "phone": "+919566593695",
+      "course": "B.Sc. – Artificial Intelligence and Data Science (AIDS)",
+      "status": "New",
+      "notes": "Enquiry generated online. Interested in: B.Sc. – Artificial Intelligence and Data Science (AIDS)",
+      "createdAt": "2026-11-29T15:50:45.326Z",
+      "chatHistory": [
+        {
+          "sender": "bot",
+          "text": "Hi joelpaulin raj! Welcome to the Sandhiya Arts & science  admission helpline. I see you are interested in the **B.Sc. – Artificial Intelligence and Data Science (AIDS)** program. \n        \nHow can I assist you with your admissions today? You can ask about fees, hostel facilities, scholarships, eligibility, or placement details!"
+        },
+        {
+          "sender": "user",
+          "text": "What are the fees for B.Sc. – Artificial Intelligence and Data Science (AIDS)?"
+        },
+        {
+          "sender": "bot",
+          "text": "B.Sc. – Artificial Intelligence and Data Science (AIDS) (c-1795960200001) — Duration: 3 Years | Fees: ₹1,50,000 | Eligibility: 10+2 qualification with Mathematics or Computer Science as a preferred subject."
         }
       ]
     }
