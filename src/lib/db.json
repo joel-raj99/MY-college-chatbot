@@ -280,6 +280,38 @@
         {
           "sender": "bot",
           "text": "Our annual tuition fees are: B.Tech CSE (₹1,50,000), B.Tech Data Science (₹1,60,000), B.Tech ECE (₹1,40,000), MBA (₹2,00,000), and MCA (₹1,20,000). Installment options and educational loans are available."
+        },
+        {
+          "sender": "user",
+          "text": "What are the hostel options and hostel fees?"
+        },
+        {
+          "sender": "bot",
+          "text": "Our annual tuition fees are: B.Tech CSE (₹1,50,000), B.Tech Data Science (₹1,60,000), B.Tech ECE (₹1,40,000), MBA (₹2,00,000), and MCA (₹1,20,000). Installment options and educational loans are available."
+        },
+        {
+          "sender": "user",
+          "text": "Do you offer scholarships or financial aid?"
+        },
+        {
+          "sender": "bot",
+          "text": "We offer merit scholarships: 50% tuition waiver for students scoring above 95% in high school, and 25% waiver for scores between 85% and 94%. We also support various government and sport scholarships."
+        },
+        {
+          "sender": "user",
+          "text": "What is the placement record for the college?"
+        },
+        {
+          "sender": "bot",
+          "text": "Hello! Thanks for your enquiry. I can help you with details about **Sandhiya Arts & science **. \n\nYou can ask me about:\n• **Courses** we offer\n• Tuition **Fees** & **Scholarships**\n• On-campus **Hostel** facilities\n• **Placements** & recruiting partners\n• **Admission process** & key **Deadlines**\n\nWhat would you like to explore today?"
+        },
+        {
+          "sender": "user",
+          "text": "What is the application deadline and admission process?"
+        },
+        {
+          "sender": "bot",
+          "text": "Here are the important dates for our admission cycle: \n\n• **Applications Open**: August 1, 2026\n• **Early Admission Round Deadline**: November 15, 2026\n• **Scholarship Test Schedule**: January 10, 2027\n• **Regular Application Deadline**: March 31, 2027\n\nMake sure to complete your application before the deadlines!"
         }
       ]
     }
