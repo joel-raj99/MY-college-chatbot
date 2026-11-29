@@ -69,7 +69,7 @@ export async function readDB() {
       const db = await getMongoDb();
       const collection = db.collection('data');
       const data = await collection.findOne({ _id: 'main_data' });
-      
+
       if (data) {
         delete data._id;
         return data;

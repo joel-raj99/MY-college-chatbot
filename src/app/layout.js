@@ -12,7 +12,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Apex Institute of Technology & Sciences | Admissions & CRM",
+  title: "sandhiya college arts and science  | Admissions & CRM",
   description: "Official admissions portal for Apex Institute of Technology & Sciences. Explore engineering, science, and business programs, or enquire live via our AI chatbot admissions counselor.",
 };
 
