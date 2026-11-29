@@ -20,17 +20,14 @@ export async function POST(request) {
       return NextResponse.json({ error: "Action is required" }, { status: 400 });
     }
 
-    let success = false;
 
     switch (action) {
       case 'update_settings':
         db.settings = { ...db.settings, ...payload };
-        success = await writeDB(db);
         break;
 
       case 'update_college_info':
         db.collegeInfo = { ...db.collegeInfo, ...payload };
-        success = await writeDB(db);
         break;
 
       case 'save_keyword':
@@ -47,12 +44,10 @@ export async function POST(request) {
           };
           db.keywords.push(newKeyword);
         }
-        success = await writeDB(db);
         break;
 
       case 'delete_keyword':
         db.keywords = (db.keywords || []).filter(kw => kw.id !== payload.id);
-        success = await writeDB(db);
         break;
 
       case 'save_lead':
@@ -75,32 +70,34 @@ export async function POST(request) {
           };
           db.leads.push(newLead);
         }
-        success = await writeDB(db);
         break;
 
       case 'delete_lead':
         db.leads = (db.leads || []).filter(lead => lead.id !== payload.id);
-        success = await writeDB(db);
         break;
 
       case 'update_lead_status':
         db.leads = (db.leads || []).map(lead => lead.id === payload.id ? { ...lead, status: payload.status } : lead);
-        success = await writeDB(db);
         break;
 
       case 'update_lead_notes':
         db.leads = (db.leads || []).map(lead => lead.id === payload.id ? { ...lead, notes: payload.notes } : lead);
-        success = await writeDB(db);
         break;
 
       default:
         return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 });
     }
 
-    if (success) {
-      return NextResponse.json({ success: true, db });
+    const writeResult = await writeDB(db);
+    const isSuccess = typeof writeResult === 'boolean' ? writeResult : writeResult?.success;
+
+    if (isSuccess) {
+      return NextResponse.json({ success: true, db, warning: writeResult?.warning });
     } else {
-      return NextResponse.json({ error: "Failed to write data" }, { status: 500 });
+      const errorMsg = (typeof writeResult === 'object' && writeResult?.error) 
+        ? writeResult.error 
+        : "Failed to write data";
+      return NextResponse.json({ error: errorMsg }, { status: 500 });
     }
   } catch (error) {
     return NextResponse.json({ error: "Failed to process request: " + error.message }, { status: 500 });

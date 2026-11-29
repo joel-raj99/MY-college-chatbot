@@ -1,6 +1,7 @@
 import { MongoClient } from 'mongodb';
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 
 const uri = process.env.MONGODB_URI;
 const dbName = process.env.MONGODB_DB || 'college_chatbot';
@@ -9,19 +10,23 @@ let client;
 let clientPromise;
 
 if (uri) {
-  if (process.env.NODE_ENV === 'development') {
-    if (!global._mongoClientPromise) {
-      client = new MongoClient(uri);
-      global._mongoClientPromise = client.connect();
-    }
-    clientPromise = global._mongoClientPromise;
-  } else {
-    client = new MongoClient(uri);
-    clientPromise = client.connect();
+  // Use global caching across both dev and production to prevent connection exhaustion in serverless
+  if (!global._mongoClientPromise) {
+    client = new MongoClient(uri, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 8000,
+      connectTimeoutMS: 8000,
+    });
+    global._mongoClientPromise = client.connect();
   }
+  clientPromise = global._mongoClientPromise;
 }
 
-const dbPath = path.join(process.cwd(), 'src', 'lib', 'db.json');
+const projectDbPath = path.join(process.cwd(), 'src', 'lib', 'db.json');
+const tmpDbPath = path.join(os.tmpdir(), 'college_chatbot_db.json');
+
+// In-memory cache for fast read/write and serverless durability across invocations in the same container
+let inMemoryData = null;
 
 const defaultData = {
   settings: {
@@ -79,6 +84,7 @@ export async function getMongoDb() {
 }
 
 export async function readDB() {
+  // 1. Try MongoDB if configured
   if (uri) {
     try {
       const db = await getMongoDb();
@@ -87,50 +93,113 @@ export async function readDB() {
 
       if (data) {
         delete data._id;
+        inMemoryData = data;
         return data;
       } else {
         // Initialize default data in MongoDB if empty
         await collection.insertOne({ _id: 'main_data', ...defaultData });
+        inMemoryData = defaultData;
         return defaultData;
       }
     } catch (error) {
-      console.error("MongoDB read error, falling back to local file:", error);
+      console.error("MongoDB read error, falling back to local/tmp storage:", error.message);
     }
   }
 
-  // Fallback to db.json file
-  try {
-    if (!fs.existsSync(dbPath)) return defaultData;
-    const fileContent = await fs.promises.readFile(dbPath, 'utf-8');
-    return JSON.parse(fileContent);
-  } catch (error) {
-    console.error("Error reading db.json:", error);
-    return defaultData;
+  // 2. Return in-memory cache if available
+  if (inMemoryData) {
+    return inMemoryData;
   }
+
+  // 3. Fallback to reading file (project db.json or tmp db.json)
+  const pathsToTry = [projectDbPath, tmpDbPath];
+  for (const filePath of pathsToTry) {
+    try {
+      if (fs.existsSync(filePath)) {
+        const fileContent = await fs.promises.readFile(filePath, 'utf-8');
+        const parsed = JSON.parse(fileContent);
+        inMemoryData = parsed;
+        return parsed;
+      }
+    } catch (error) {
+      console.warn(`Error reading db file at ${filePath}:`, error.message);
+    }
+  }
+
+  inMemoryData = defaultData;
+  return defaultData;
 }
 
 export async function writeDB(data) {
-  let fileWriteSuccess = true;
-  try {
-    const tempPath = `${dbPath}.tmp`;
-    await fs.promises.writeFile(tempPath, JSON.stringify(data, null, 2), 'utf-8');
-    await fs.promises.rename(tempPath, dbPath);
-  } catch (error) {
-    console.error("Error writing db.json:", error);
-    fileWriteSuccess = false;
-  }
+  let mongoSuccess = false;
+  let mongoError = null;
 
+  // Keep in-memory cache up to date
+  inMemoryData = data;
+
+  // 1. Write to MongoDB if URI is configured
   if (uri) {
     try {
       const db = await getMongoDb();
       const collection = db.collection('data');
       await collection.replaceOne({ _id: 'main_data' }, { _id: 'main_data', ...data }, { upsert: true });
-      return true;
+      mongoSuccess = true;
     } catch (error) {
-      console.error("MongoDB write error:", error);
-      return fileWriteSuccess;
+      mongoError = error.message;
+      console.error("MongoDB write error:", error.message);
     }
   }
 
-  return fileWriteSuccess;
+  // 2. Write to local or temporary filesystem
+  let fileSuccess = false;
+  let fileError = null;
+
+  // Attempt write to project path first
+  try {
+    const tempPath = `${projectDbPath}.tmp`;
+    await fs.promises.writeFile(tempPath, JSON.stringify(data, null, 2), 'utf-8');
+    await fs.promises.rename(tempPath, projectDbPath);
+    fileSuccess = true;
+  } catch (error) {
+    fileError = error.message;
+    // On serverless/read-only hosts (like Vercel), projectDbPath is read-only (EROFS).
+    // Fall back to /tmp which is writable on serverless platforms.
+    try {
+      const tmpTempPath = `${tmpDbPath}.tmp`;
+      await fs.promises.writeFile(tmpTempPath, JSON.stringify(data, null, 2), 'utf-8');
+      await fs.promises.rename(tmpTempPath, tmpDbPath);
+      fileSuccess = true;
+    } catch (tmpErr) {
+      fileError = tmpErr.message;
+      console.error("Tmp filesystem write error:", tmpErr.message);
+    }
+  }
+
+  // 3. Return status
+  if (mongoSuccess) {
+    return { success: true };
+  }
+
+  if (fileSuccess) {
+    if (uri && !mongoSuccess) {
+      console.warn("Saved to temporary storage, but MongoDB write failed:", mongoError);
+      return {
+        success: true,
+        warning: `Saved to temporary storage, but MongoDB write failed: ${mongoError}. Check MongoDB Atlas Network Access (allow 0.0.0.0/0).`
+      };
+    }
+    return {
+      success: true,
+      warning: "Saved to local storage. Configure MONGODB_URI in your live deployment environment variables for permanent cloud persistence."
+    };
+  }
+
+  const detailedReason = uri
+    ? `MongoDB write failed: ${mongoError}. Local write failed: ${fileError}.`
+    : `MONGODB_URI is missing in production environment variables, and filesystem is read-only (${fileError}). Please set MONGODB_URI in your hosting project settings.`;
+
+  return {
+    success: false,
+    error: detailedReason
+  };
 }
