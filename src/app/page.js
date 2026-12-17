@@ -67,6 +67,26 @@ export default function Home() {
         );
       }
 
+      // 1.5. Hero Metrics Count-Up Animation
+      gsap.utils.toArray('[data-countup]').forEach((el, idx) => {
+        const target = parseInt(el.getAttribute('data-countup') || '0', 10);
+        const suffix = el.getAttribute('data-suffix') || '';
+        const counter = { val: 0 };
+
+        gsap.to(counter, {
+          val: target,
+          duration: 1.6,
+          delay: 0.35 + idx * 0.08,
+          ease: 'power3.out',
+          onUpdate: () => {
+            el.textContent = `${Math.round(counter.val)}${suffix}`;
+          },
+          onComplete: () => {
+            el.textContent = `${target}${suffix}`;
+          }
+        });
+      });
+
       // 2. Section-wise Scroll Reveal Blocks
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
         gsap.fromTo(
@@ -258,16 +278,22 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* Hero Live Metrics Bar */}
+              {/* Hero Live Metrics Bar with GSAP Count-Up */}
               <div data-hero-enter className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 max-w-2xl">
                 {[
-                  { label: 'B.Sc. Departments', value: `${courses.length || 7}` },
-                  { label: 'Placement Record', value: '98%' },
-                  { label: 'Years of Legacy', value: '15+' },
-                  { label: 'Voice & Chat AI', value: '5 Langs' },
+                  { label: 'B.Sc. Departments', target: courses.length || 7, suffix: '' },
+                  { label: 'Placement Record', target: 98, suffix: '%' },
+                  { label: 'Years of Legacy', target: 15, suffix: '+' },
+                  { label: 'Voice & Chat AI', target: 5, suffix: ' Langs' },
                 ].map((stat) => (
-                  <div key={stat.label} className="rounded-xl bg-white/[0.06] backdrop-blur-md border border-white/10 px-4 py-3">
-                    <p className="text-xl font-black text-white">{stat.value}</p>
+                  <div key={stat.label} className="rounded-xl bg-white/[0.06] backdrop-blur-md border border-white/10 px-4 py-3 hover:border-blue-400/40 transition">
+                    <p
+                      data-countup={stat.target}
+                      data-suffix={stat.suffix}
+                      className="text-xl sm:text-2xl font-black text-white tabular-nums"
+                    >
+                      0{stat.suffix}
+                    </p>
                     <p className="text-[10px] text-slate-300 font-semibold uppercase tracking-wider mt-0.5">{stat.label}</p>
                   </div>
                 ))}
@@ -626,7 +652,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div>
             <p className="text-slate-300 font-semibold">© {new Date().getFullYear()} {collegeInfo.name}. All rights reserved.</p>
-            <p className="mt-1 text-[10px] text-slate-500">Accredited Grade A+ Higher Institution • Interactive 3D &amp; Multilingual Admission Portal</p>
+            <p className="mt-1 text-[10px] text-slate-500">Accredited Grade A+ Higher Institution </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold">
             <Link href="/admission" className="text-slate-400 hover:text-white transition">
