@@ -4,11 +4,13 @@ import * as Minio from 'minio';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB limit in bytes
 
-const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx'];
+const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'];
 const ALLOWED_MIME_TYPES = [
   'application/pdf',
   'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'image/jpeg',
+  'image/png'
 ];
 
 export async function POST(request) {
@@ -80,7 +82,12 @@ export async function POST(request) {
     } catch (minioErr) {
       console.warn("MinIO upload fallback (Local MinIO service offline, storing file metadata):", minioErr.message);
       storageType = 'local_fallback';
-      fileUrl = `/uploads/${objectName}`;
+      if (fileSize <= 250 * 1024) {
+        const mime = fileType || 'application/octet-stream';
+        fileUrl = `data:${mime};base64,${buffer.toString('base64')}`;
+      } else {
+        fileUrl = `/uploads/${objectName}`;
+      }
     }
 
     return NextResponse.json({

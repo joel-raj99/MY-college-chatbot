@@ -84,6 +84,54 @@ export async function POST(request) {
         db.leads = (db.leads || []).map(lead => lead.id === payload.id ? { ...lead, notes: payload.notes } : lead);
         break;
 
+      case 'save_admission':
+        if (!db.admissions) db.admissions = [];
+        if (payload.id) {
+          db.admissions = db.admissions.map(adm => adm.id === payload.id ? { ...adm, ...payload } : adm);
+        } else {
+          const newAdmission = {
+            id: `ADM-${Date.now().toString().slice(-6)}`,
+            username: payload.username,
+            transactionId: payload.transactionId,
+            orderId: payload.orderId || '',
+            paymentGateway: payload.paymentGateway || 'Razorpay',
+            paymentMethod: payload.paymentMethod || 'UPI',
+            paymentAmount: payload.paymentAmount || '₹500',
+            paymentStatus: payload.paymentStatus || 'Paid',
+            paidAt: payload.paidAt || new Date().toISOString(),
+            fullName: payload.fullName || payload.username,
+            email: payload.email || '',
+            phone: payload.phone || '',
+            dob: payload.dob || '',
+            gender: payload.gender || '',
+            guardianName: payload.guardianName || '',
+            guardianPhone: payload.guardianPhone || '',
+            address: payload.address || '',
+            city: payload.city || '',
+            state: payload.state || '',
+            pincode: payload.pincode || '',
+            course: payload.course || '',
+            schoolName: payload.schoolName || '',
+            board: payload.board || '',
+            passingYear: payload.passingYear || '',
+            percentage: payload.percentage || '',
+            documents: payload.documents || [],
+            status: payload.status || 'Pending Review',
+            notes: payload.notes || '',
+            createdAt: new Date().toISOString()
+          };
+          db.admissions.unshift(newAdmission);
+        }
+        break;
+
+      case 'update_admission':
+        db.admissions = (db.admissions || []).map(adm => adm.id === payload.id ? { ...adm, ...payload } : adm);
+        break;
+
+      case 'delete_admission':
+        db.admissions = (db.admissions || []).filter(adm => adm.id !== payload.id);
+        break;
+
       default:
         return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 });
     }

@@ -13,6 +13,11 @@ export default function AdminPanel() {
   const [leadSearch, setLeadSearch] = useState('');
   const [selectedLeadForView, setSelectedLeadForView] = useState(null);
 
+  // Admission Panel Docs search & filter
+  const [admissionSearch, setAdmissionSearch] = useState('');
+  const [admissionStatusFilter, setAdmissionStatusFilter] = useState('All');
+  const [selectedAdmissionForView, setSelectedAdmissionForView] = useState(null);
+
   // Forms states
   const [collegeDetailsForm, setCollegeDetailsForm] = useState({
     name: '', tagline: '', description: '', location: '', email: '', phone: ''
@@ -210,6 +215,23 @@ export default function AdminPanel() {
     await handleAction('update_settings', aiSettingsForm);
   };
 
+  // Admission Panel Docs Actions
+  const handleUpdateAdmission = async (id, updates) => {
+    const ok = await handleAction('update_admission', { id, ...updates });
+    if (ok && selectedAdmissionForView?.id === id) {
+      setSelectedAdmissionForView((prev) => (prev ? { ...prev, ...updates } : null));
+    }
+  };
+
+  const handleDeleteAdmission = async (id) => {
+    if (confirm('Are you sure you want to delete this admission application?')) {
+      const ok = await handleAction('delete_admission', { id });
+      if (ok && selectedAdmissionForView?.id === id) {
+        setSelectedAdmissionForView(null);
+      }
+    }
+  };
+
   // Leads calculations for dashboard
   const getDashboardStats = () => {
     if (!db || !db.leads) return { total: 0, new: 0, admitted: 0, rate: 0 };
@@ -384,23 +406,33 @@ export default function AdminPanel() {
             {[
               { id: 'dashboard', name: 'Dashboard', icon: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z' },
               { id: 'crm', name: 'Leads CRM Pipeline', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01' },
+              { id: 'admissions', name: 'Admission Panel Docs', badge: (db?.admissions || []).length, icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
               { id: 'college', name: 'College Details', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
               { id: 'keywords', name: 'Keywords & FAQs', icon: 'M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z' },
               { id: 'aiconfig', name: 'AI Settings', icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z' },
             ].map(tab => (
               <button
                 key={tab.id}
-                onClick={() => { setActiveTab(tab.id); setSelectedLeadForView(null); }}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                onClick={() => { setActiveTab(tab.id); setSelectedLeadForView(null); setSelectedAdmissionForView(null); }}
+                className={`w-full flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                   activeTab === tab.id
                     ? 'bg-violet-600 text-white font-semibold shadow-md shadow-violet-500/15'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tab.icon} />
-                </svg>
-                {tab.name}
+                <span className="flex items-center gap-3 min-w-0">
+                  <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={tab.icon} />
+                  </svg>
+                  <span className="truncate">{tab.name}</span>
+                </span>
+                {typeof tab.badge === 'number' && tab.badge > 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                    activeTab === tab.id ? 'bg-white/20 text-white' : 'bg-violet-100 text-violet-700'
+                  }`}>
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
@@ -437,6 +469,7 @@ export default function AdminPanel() {
             <h2 className="text-lg font-bold text-slate-900 tracking-tight">
               {activeTab === 'dashboard' && 'Dashboard Overview'}
               {activeTab === 'crm' && 'Leads CRM Pipeline'}
+              {activeTab === 'admissions' && 'Admission Panel Docs'}
               {activeTab === 'college' && 'College Details Manager'}
               {activeTab === 'keywords' && 'Keywords & Fallback Replies'}
               {activeTab === 'aiconfig' && 'AI Settings & Integrations'}
@@ -1214,6 +1247,285 @@ export default function AdminPanel() {
 
               </div>
 
+            </div>
+          )}
+
+          {/* ADMISSION PANEL DOCS TAB */}
+          {activeTab === 'admissions' && (
+            <div className="space-y-6 animate-fadeIn">
+              {/* Top Stats */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Applications</p>
+                  <p className="text-2xl font-extrabold text-slate-900 mt-1">{(db?.admissions || []).length}</p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Razorpay Paid</p>
+                  <p className="text-2xl font-extrabold text-emerald-600 mt-1">
+                    {(db?.admissions || []).filter(a => a.paymentStatus === 'Paid').length}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pending Review</p>
+                  <p className="text-2xl font-extrabold text-amber-600 mt-1">
+                    {(db?.admissions || []).filter(a => (a.status || 'Pending Review') === 'Pending Review').length}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Approved Admissions</p>
+                  <p className="text-2xl font-extrabold text-violet-600 mt-1">
+                    {(db?.admissions || []).filter(a => a.status === 'Approved').length}
+                  </p>
+                </div>
+              </div>
+
+              {/* Search & Status Filter */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <input
+                  type="text"
+                  placeholder="Search by Username, Transaction ID, Name, Email, or Course..."
+                  value={admissionSearch}
+                  onChange={(e) => setAdmissionSearch(e.target.value)}
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                />
+                <div className="flex items-center gap-2">
+                  <select
+                    value={admissionStatusFilter}
+                    onChange={(e) => setAdmissionStatusFilter(e.target.value)}
+                    className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 focus:outline-none"
+                  >
+                    <option value="All">All Statuses</option>
+                    <option value="Pending Review">Pending Review</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                  </select>
+                  <Link
+                    href="/admission"
+                    target="_blank"
+                    className="px-3.5 py-2 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-xs font-bold hover:bg-violet-100 transition whitespace-nowrap"
+                  >
+                    Open Online Form ↗
+                  </Link>
+                </div>
+              </div>
+
+              {/* Applications List */}
+              {(() => {
+                const filteredAdmissions = (db?.admissions || []).filter(adm => {
+                  const matchesStatus = admissionStatusFilter === 'All' || (adm.status || 'Pending Review') === admissionStatusFilter;
+                  const q = admissionSearch.toLowerCase();
+                  const hay = `${adm.id} ${adm.username} ${adm.transactionId} ${adm.fullName} ${adm.email} ${adm.phone} ${adm.course}`.toLowerCase();
+                  return matchesStatus && hay.includes(q);
+                });
+
+                if (filteredAdmissions.length === 0) {
+                  return (
+                    <div className="rounded-xl border border-slate-200 bg-white p-12 text-center space-y-2 shadow-xs">
+                      <p className="text-sm font-bold text-slate-700">No Admission Applications Found</p>
+                      <p className="text-xs text-slate-500">
+                        Submitted online admission forms (with Razorpay Transaction ID, Username, and uploaded documents) will appear here.
+                      </p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-4">
+                    {filteredAdmissions.map(adm => (
+                      <div key={adm.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs hover:border-violet-300 transition">
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                          <div className="space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">{adm.id}</span>
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                                {adm.paymentGateway || 'Razorpay'} • {adm.paymentStatus || 'Paid'} ({adm.paymentAmount || '₹500'})
+                              </span>
+                              <span className="text-[11px] text-slate-400">
+                                {adm.createdAt ? new Date(adm.createdAt).toLocaleString() : ''}
+                              </span>
+                            </div>
+
+                            <h4 className="font-extrabold text-sm text-slate-900">
+                              {adm.fullName || adm.username}{' '}
+                              <span className="text-xs font-semibold text-violet-700">(@{adm.username})</span>
+                            </h4>
+
+                            <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
+                              <span>
+                                <strong className="text-slate-700">Txn ID:</strong>{' '}
+                                <span className="font-mono font-bold text-emerald-700">{adm.transactionId}</span>
+                              </span>
+                              <span>
+                                <strong className="text-slate-700">Course:</strong> {adm.course}
+                              </span>
+                              <span>
+                                <strong className="text-slate-700">Contact:</strong> {adm.email} | {adm.phone}
+                              </span>
+                              <span>
+                                <strong className="text-slate-700">Docs:</strong> {(adm.documents || []).length} uploaded
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <select
+                              value={adm.status || 'Pending Review'}
+                              onChange={(e) => handleUpdateAdmission(adm.id, { status: e.target.value })}
+                              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none"
+                            >
+                              <option value="Pending Review">Pending Review</option>
+                              <option value="Verified">Verified</option>
+                              <option value="Approved">Approved</option>
+                              <option value="Rejected">Rejected</option>
+                            </select>
+                            <button
+                              onClick={() => setSelectedAdmissionForView(adm)}
+                              className="px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition"
+                            >
+                              View Docs &amp; Details
+                            </button>
+                            <button
+                              onClick={() => handleDeleteAdmission(adm.id)}
+                              className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+
+              {/* Admission Details & Docs Inspection Modal */}
+              {selectedAdmissionForView && (
+                <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+                  <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 space-y-6">
+                    <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+                      <div>
+                        <span className="font-mono text-[11px] font-bold text-violet-700">{selectedAdmissionForView.id}</span>
+                        <h3 className="text-lg font-extrabold text-slate-900 mt-0.5">
+                          {selectedAdmissionForView.fullName || selectedAdmissionForView.username}
+                        </h3>
+                        <p className="text-xs text-slate-500">{selectedAdmissionForView.course}</p>
+                      </div>
+                      <button
+                        onClick={() => setSelectedAdmissionForView(null)}
+                        className="text-slate-400 hover:text-slate-700 text-lg font-bold p-1"
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    {/* Payment Info */}
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                      <div>
+                        <p className="text-[10px] font-bold text-emerald-700 uppercase">Payment Username</p>
+                        <p className="font-bold text-slate-900 mt-0.5">{selectedAdmissionForView.username}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold text-emerald-700 uppercase">Transaction ID</p>
+                        <p className="font-mono font-bold text-emerald-900 mt-0.5">{selectedAdmissionForView.transactionId}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold text-emerald-700 uppercase">Gateway &amp; Amount</p>
+                        <p className="font-bold text-slate-900 mt-0.5">
+                          {selectedAdmissionForView.paymentGateway || 'Razorpay'} • {selectedAdmissionForView.paymentAmount || '₹500'} ({selectedAdmissionForView.paymentMethod || 'UPI'})
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Personal & Academic Details */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-slate-50 rounded-xl p-4 border border-slate-200">
+                      <div><strong className="text-slate-600">Email:</strong> {selectedAdmissionForView.email}</div>
+                      <div><strong className="text-slate-600">Phone:</strong> {selectedAdmissionForView.phone}</div>
+                      <div><strong className="text-slate-600">DOB / Gender:</strong> {selectedAdmissionForView.dob} ({selectedAdmissionForView.gender})</div>
+                      <div><strong className="text-slate-600">Guardian:</strong> {selectedAdmissionForView.guardianName} ({selectedAdmissionForView.guardianPhone})</div>
+                      <div className="sm:col-span-2">
+                        <strong className="text-slate-600">Address:</strong> {selectedAdmissionForView.address}, {selectedAdmissionForView.city}, {selectedAdmissionForView.state} - {selectedAdmissionForView.pincode}
+                      </div>
+                      <div><strong className="text-slate-600">10+2 School:</strong> {selectedAdmissionForView.schoolName} ({selectedAdmissionForView.board})</div>
+                      <div><strong className="text-slate-600">Passing Year / Marks:</strong> {selectedAdmissionForView.passingYear} — {selectedAdmissionForView.percentage}</div>
+                    </div>
+
+                    {/* Uploaded Admission Docs */}
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                        Submitted Admission Documents ({(selectedAdmissionForView.documents || []).length})
+                      </h4>
+                      {(selectedAdmissionForView.documents || []).length === 0 ? (
+                        <p className="text-xs text-slate-400 italic">No documents were uploaded with this application.</p>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {(selectedAdmissionForView.documents || []).map((doc, i) => (
+                            <div key={i} className="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-slate-800">{doc.label}</p>
+                                <p className="text-[11px] text-slate-500 truncate">{doc.fileName} ({doc.size})</p>
+                              </div>
+                              {doc.fileUrl && doc.fileUrl.startsWith('data:') ? (
+                                <a
+                                  href={doc.fileUrl}
+                                  download={doc.fileName}
+                                  className="px-3 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-bold hover:bg-violet-100 shrink-0"
+                                >
+                                  Download
+                                </a>
+                              ) : doc.fileUrl ? (
+                                <a
+                                  href={doc.fileUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-3 py-1.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-[11px] font-bold hover:bg-violet-100 shrink-0"
+                                >
+                                  View File
+                                </a>
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Verification Status & Notes */}
+                    <div className="border-t border-slate-100 pt-4 space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <label className="text-xs font-bold text-slate-700">Verification Status:</label>
+                        <select
+                          value={selectedAdmissionForView.status || 'Pending Review'}
+                          onChange={(e) => handleUpdateAdmission(selectedAdmissionForView.id, { status: e.target.value })}
+                          className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-bold text-slate-800"
+                        >
+                          <option value="Pending Review">Pending Review</option>
+                          <option value="Verified">Verified</option>
+                          <option value="Approved">Approved</option>
+                          <option value="Rejected">Rejected</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Admin Verification Notes</label>
+                        <textarea
+                          rows={2}
+                          value={selectedAdmissionForView.notes || ''}
+                          onChange={(e) => setSelectedAdmissionForView({ ...selectedAdmissionForView, notes: e.target.value })}
+                          placeholder="Add document verification remarks..."
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                        />
+                        <div className="mt-2 flex justify-end">
+                          <button
+                            onClick={() => handleUpdateAdmission(selectedAdmissionForView.id, { notes: selectedAdmissionForView.notes || '' })}
+                            className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition"
+                          >
+                            Save Verification Notes
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

@@ -73,7 +73,8 @@ const defaultData = {
     { id: "kw-fees-it", keyword: "fees-information technology", reply: "B.Sc. Information Technology (c-1795960200007) — Duration: 3 Years | Fees: ₹80,000 | Eligibility: 10+2 qualification from a recognized board." },
     { id: "k1", keyword: "fees", reply: "Our annual tuition fees are: B.Sc. AIDS (₹1,50,000), B.Sc. Computer Science (₹75,000), B.Sc. Information Technology (₹80,000), B.Sc. Mathematics (₹60,000), B.Sc. Physics (₹65,000), B.Sc. Chemistry (₹65,000), and B.Sc. Biotechnology (₹85,000). Installment options and scholarships are available." }
   ],
-  leads: []
+  leads: [],
+  admissions: []
 };
 
 // Helper for MongoDB operations
