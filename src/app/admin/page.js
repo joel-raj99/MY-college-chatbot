@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import CollegeLogo from '@/components/CollegeLogo';
 
 export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState('dashboard'); // dashboard, crm, college, keywords, aiconfig
@@ -395,9 +396,11 @@ export default function AdminPanel() {
       <aside className="w-64 shrink-0 border-r border-slate-200 bg-white p-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-3 mb-8">
-            <div className="h-9 w-9 rounded-lg bg-linear-to-tr from-violet-600 to-indigo-600 flex items-center justify-center font-bold text-white shadow-md shadow-violet-500/20">A</div>
+            <CollegeLogo name={db?.collegeInfo?.name || 'Sandhiya Arts & Science'} size="sm" />
             <div>
-              <h1 className="font-bold text-sm tracking-tight text-slate-900 line-clamp-1">APEX ADMIN</h1>
+              <h1 className="font-bold text-sm tracking-tight text-slate-900 line-clamp-1">
+                {(db?.collegeInfo?.name || 'COLLEGE ADMIN').toUpperCase()}
+              </h1>
               <p className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">Admission CRM</p>
             </div>
           </div>

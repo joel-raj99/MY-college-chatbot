@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import HeroThreeCanvas from '@/components/HeroThreeCanvas';
 import CampusVideoBackdrop from '@/components/CampusVideoBackdrop';
 import AdmissionChatbot from '@/components/AdmissionChatbot';
+import CollegeLogo from '@/components/CollegeLogo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -180,9 +181,7 @@ export default function Home() {
       {/* Sticky Glassmorphic Navbar */}
       <header className="sticky top-0 z-40 bg-[#060913]/80 backdrop-blur-xl border-b border-white/10 px-6 lg:px-16 h-20 flex items-center justify-between text-white">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-linear-to-tr from-violet-600 to-cyan-500 flex items-center justify-center font-black text-white shadow-lg shadow-violet-600/30">
-            A
-          </div>
+          <CollegeLogo name={collegeInfo.name || 'Sandhiya Arts & Science'} />
           <div>
             <h1 className="font-extrabold text-sm tracking-tight text-white">
               {(collegeInfo.name || 'SANDHIYA ARTS & SCIENCE').toUpperCase()}
@@ -647,9 +646,12 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-white/10 bg-[#060913] py-10 px-6 lg:px-16 text-xs text-slate-400">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-          <div>
-            <p className="text-slate-300 font-semibold">© {new Date().getFullYear()} {collegeInfo.name}. All rights reserved.</p>
-            <p className="mt-1 text-[10px] text-slate-500">Accredited Grade A+ Higher Institution </p>
+          <div className="flex items-center gap-3">
+            <CollegeLogo name={collegeInfo.name || 'Sandhiya Arts & Science'} size="sm" />
+            <div>
+              <p className="text-slate-300 font-semibold">© {new Date().getFullYear()} {collegeInfo.name}. All rights reserved.</p>
+              <p className="mt-1 text-[10px] text-slate-500">Accredited Grade A+ Higher Institution</p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold">
             <Link href="/admission" className="text-slate-400 hover:text-white transition">

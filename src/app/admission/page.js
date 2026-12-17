@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import CollegeLogo from '@/components/CollegeLogo';
 
 export default function OnlineAdmissionPage() {
   const [collegeInfo, setCollegeInfo] = useState(null);
@@ -239,8 +240,8 @@ export default function OnlineAdmissionPage() {
       {/* Top Bar */}
       <header className="bg-white border-b border-slate-200 px-6 lg:px-14 h-16 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <Link href="/" className="h-8 w-8 rounded-lg bg-linear-to-tr from-violet-600 to-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow-sm">
-            A
+          <Link href="/" className="shrink-0">
+            <CollegeLogo name={collegeName} size="sm" />
           </Link>
           <div>
             <h1 className="font-extrabold text-xs sm:text-sm text-slate-900 tracking-tight uppercase">{collegeName}</h1>
