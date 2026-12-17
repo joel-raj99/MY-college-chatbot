@@ -234,10 +234,7 @@ export default function Home() {
 
           <div className="max-w-6xl mx-auto w-full relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-8 space-y-6">
-              <div data-hero-enter className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Accredited Grade A+ Premier Campus • {collegeInfo.location || 'Kannarpalayam'}
-              </div>
+              
 
               <h2 data-hero-enter className="text-4xl sm:text-6xl lg:text-[64px] font-black text-white tracking-tight leading-[1.04]">
                 Your Gateway to Future-Ready{' '}
