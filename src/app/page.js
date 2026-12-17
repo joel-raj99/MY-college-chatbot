@@ -155,7 +155,7 @@ export default function Home() {
   const dates = collegeInfo.dates || [];
 
   return (
-    <div ref={pageRef} className="min-h-screen bg-[#060913] font-sans text-slate-900 flex flex-col justify-between selection:bg-violet-600 selection:text-white overflow-x-hidden">
+    <div ref={pageRef} className="min-h-screen bg-[#060913] font-sans text-slate-900 flex flex-col justify-between selection:bg-blue-600 selection:text-white overflow-x-hidden">
 
       {/* Sticky Glassmorphic Navbar */}
       <header className="sticky top-0 z-40 bg-[#060913]/80 backdrop-blur-xl border-b border-white/10 px-6 lg:px-16 h-20 flex items-center justify-between text-white">
