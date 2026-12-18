@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import toast from 'react-hot-toast';
 import CollegeLogo from '@/components/CollegeLogo';
 
 export default function AdminPanel() {
@@ -45,9 +46,6 @@ export default function AdminPanel() {
   const [loginError, setLoginError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Status notification
-  const [toast, setToast] = useState(null);
-
   useEffect(() => {
     let ignore = false;
     fetch('/api/db')
@@ -77,9 +75,34 @@ export default function AdminPanel() {
     };
   }, []);
 
-  const showToast = (message, type = 'success') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
+  const confirmWithToast = (message, onConfirm) => {
+    toast(
+      (t) => (
+        <div className="flex flex-col gap-2.5 max-w-xs">
+          <p className="text-xs font-semibold text-white">{message}</p>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => toast.dismiss(t.id)}
+              className="px-2.5 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold transition"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                toast.dismiss(t.id);
+                onConfirm();
+              }}
+              className="px-2.5 py-1 rounded-md bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold transition"
+            >
+              Confirm Delete
+            </button>
+          </div>
+        </div>
+      ),
+      { duration: 6000 }
+    );
   };
 
   const handleAction = async (action, payload) => {
@@ -96,10 +119,10 @@ export default function AdminPanel() {
       if (action === 'update_settings') setAiSettingsForm(resData.db.settings);
       if (action === 'update_college_info') setCollegeDetailsForm(resData.db.collegeInfo);
       
-      showToast(`${action.replace('_', ' ').toUpperCase()} successful!`);
+      toast.success(`${action.replaceAll('_', ' ').toUpperCase()} successful!`);
       return true;
     } catch (err) {
-      showToast(err.message, 'error');
+      toast.error(err.message);
       return false;
     }
   };
@@ -139,7 +162,7 @@ export default function AdminPanel() {
   const handleAddCourse = async (e) => {
     e.preventDefault();
     if (!newCourse.name || !newCourse.fees) {
-      showToast("Course name and fees are required", "error");
+      toast.error("Course name and fees are required");
       return;
     }
     const currentCourses = db?.collegeInfo?.courses || [];
@@ -157,7 +180,7 @@ export default function AdminPanel() {
   const handleAddFacility = async (e) => {
     e.preventDefault();
     if (!newFacility.name || !newFacility.description) {
-      showToast("Facility name and description are required", "error");
+      toast.error("Facility name and description are required");
       return;
     }
     const currentFacilities = db?.collegeInfo?.facilities || [];
@@ -175,7 +198,7 @@ export default function AdminPanel() {
   const handleAddDate = async (e) => {
     e.preventDefault();
     if (!newDate.event || !newDate.date) {
-      showToast("Event name and date are required", "error");
+      toast.error("Event name and date are required");
       return;
     }
     const currentDates = db?.collegeInfo?.dates || [];
@@ -194,7 +217,7 @@ export default function AdminPanel() {
   const handleSaveKeyword = async (e) => {
     e.preventDefault();
     if (!keywordForm.keyword || !keywordForm.reply) {
-      showToast("Keyword and reply are required", "error");
+      toast.error("Keyword and reply are required");
       return;
     }
     const success = await handleAction('save_keyword', keywordForm);
@@ -204,10 +227,10 @@ export default function AdminPanel() {
     }
   };
 
-  const handleDeleteKeyword = async (id) => {
-    if (confirm("Are you sure you want to delete this keyword?")) {
+  const handleDeleteKeyword = (id) => {
+    confirmWithToast("Are you sure you want to delete this keyword?", async () => {
       await handleAction('delete_keyword', { id });
-    }
+    });
   };
 
   // AI settings
@@ -224,13 +247,13 @@ export default function AdminPanel() {
     }
   };
 
-  const handleDeleteAdmission = async (id) => {
-    if (confirm('Are you sure you want to delete this admission application?')) {
+  const handleDeleteAdmission = (id) => {
+    confirmWithToast('Are you sure you want to delete this admission application?', async () => {
       const ok = await handleAction('delete_admission', { id });
       if (ok && selectedAdmissionForView?.id === id) {
         setSelectedAdmissionForView(null);
       }
-    }
+    });
   };
 
   // Leads calculations for dashboard
@@ -371,26 +394,6 @@ export default function AdminPanel() {
 
   return (
     <div className="flex min-h-screen bg-slate-50/50 font-sans text-slate-900">
-      
-      {/* Toast Alert */}
-      {toast && (
-        <div className={`fixed right-6 top-6 z-50 flex items-center gap-3 rounded-xl border px-5 py-3.5 shadow-xl backdrop-blur-md transition duration-300 animate-fadeIn ${
-          toast.type === 'error' 
-            ? 'border-red-200 bg-red-50 text-red-800' 
-            : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-        }`}>
-          {toast.type === 'error' ? (
-            <svg className="h-5 w-5 text-red-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          ) : (
-            <svg className="h-5 w-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          )}
-          <span className="text-xs font-semibold">{toast.message}</span>
-        </div>
-      )}
 
       {/* Sidebar */}
       <aside className="w-64 shrink-0 border-r border-slate-200 bg-white p-6 flex flex-col justify-between">
@@ -859,11 +862,11 @@ export default function AdminPanel() {
 
                     <div className="border-t border-slate-200 pt-6 mt-8 flex items-center justify-between">
                       <button
-                        onClick={async () => {
-                          if (confirm(`Are you sure you want to permanently delete lead ${selectedLeadForView.name}?`)) {
+                        onClick={() => {
+                          confirmWithToast(`Are you sure you want to permanently delete lead ${selectedLeadForView.name}?`, async () => {
                             const success = await handleAction('delete_lead', { id: selectedLeadForView.id });
                             if (success) setSelectedLeadForView(null);
-                          }
+                          });
                         }}
                         className="text-xs font-bold text-red-600 hover:text-red-700 transition"
                       >

@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import BlueMouseDragEffect from "@/components/BlueMouseDragEffect";
+import { Toaster } from "react-hot-toast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,6 +26,20 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
         <BlueMouseDragEffect />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 3500,
+            style: {
+              borderRadius: '12px',
+              background: '#0f172a',
+              color: '#f8fafc',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              fontSize: '12px',
+              fontWeight: '600',
+            },
+          }}
+        />
         {children}
       </body>
     </html>

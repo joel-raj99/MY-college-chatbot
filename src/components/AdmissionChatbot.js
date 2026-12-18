@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
+import toast from 'react-hot-toast';
 import { LANGUAGES, getUiStrings } from '@/lib/i18n';
+import StudentChatbotAvatar from '@/components/StudentChatbotAvatar';
 
 export default function AdmissionChatbot({
   collegeInfo = {},
@@ -236,7 +238,7 @@ export default function AdmissionChatbot({
 
   const toggleSpeechRecognition = () => {
     if (!recognitionRef.current) {
-      alert(ui.micUnsupported);
+      toast.error(ui.micUnsupported);
       return;
     }
 
@@ -263,13 +265,13 @@ export default function AdmissionChatbot({
 
     const MAX_SIZE = 10 * 1024 * 1024;
     if (file.size > MAX_SIZE) {
-      alert(`File size exceeds 10MB limit! Selected file is ${(file.size / (1024 * 1024)).toFixed(2)} MB.`);
+      toast.error(`File size exceeds 10MB limit! Selected file is ${(file.size / (1024 * 1024)).toFixed(2)} MB.`);
       return;
     }
 
     const ext = file.name.split('.').pop().toLowerCase();
     if (!['pdf', 'doc', 'docx'].includes(ext)) {
-      alert('Invalid format! Only PDF (.pdf) and Word documents (.doc, .docx) are allowed.');
+      toast.error('Invalid format! Only PDF (.pdf) and Word documents (.doc, .docx) are allowed.');
       return;
     }
 
@@ -293,14 +295,17 @@ export default function AdmissionChatbot({
       if (res.ok) {
         const successMsg = activeUi.uploadSuccessMsg(data.fileName, data.size);
         setMessages((prev) => [...prev, { sender: 'bot', text: successMsg, lang: activeLang }]);
+        toast.success(`Uploaded ${data.fileName}`);
         if (autoVoiceRef.current) speakText(activeUi.uploadSuccessVoice(data.fileName), activeLang);
       } else {
         const errorMsg = activeUi.uploadFailMsg(data.error);
         setMessages((prev) => [...prev, { sender: 'bot', text: errorMsg, lang: activeLang }]);
+        toast.error(data.error || 'Upload failed');
       }
     } catch (err) {
       console.error(err);
       setMessages((prev) => [...prev, { sender: 'bot', text: activeUi.uploadNetErrMsg, lang: activeLang }]);
+      toast.error('Failed to upload document');
     } finally {
       setIsUploading(false);
     }
@@ -441,24 +446,26 @@ export default function AdmissionChatbot({
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
-      {/* Toggle Button */}
+      {/* Standing College Student Launcher Button */}
       <button
         onClick={() => setIsChatOpen(!isChatOpen)}
-        className="relative h-14 w-14 rounded-full bg-linear-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-2xl shadow-violet-600/30 hover:scale-105 active:scale-95 transition cursor-pointer group ring-2 ring-white/20"
+        className={`relative flex items-center justify-center transition cursor-pointer group ${
+          isChatOpen
+            ? 'h-12 w-12 rounded-full bg-linear-to-tr from-blue-600 to-cyan-500 text-white shadow-xl shadow-blue-600/30 ring-2 ring-white/25 hover:scale-105 active:scale-95'
+            : 'hover:scale-105 active:scale-95'
+        }`}
         aria-label="Toggle admission chat bot"
       >
         {isChatOpen ? (
-          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         ) : (
-          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-          </svg>
+          <StudentChatbotAvatar variant="standing" />
         )}
 
         {showPromptBadge && !isChatOpen && (
-          <span className="absolute -left-48 top-2 bg-white border border-slate-200 text-slate-900 text-[10px] font-bold rounded-xl px-3.5 py-2 shadow-xl animate-bounce shrink-0 pointer-events-none tracking-tight">
+          <span className="absolute right-22 bottom-5 bg-white border border-blue-200 text-slate-900 text-[10px] font-bold rounded-xl px-3.5 py-2 shadow-xl animate-bounce shrink-0 pointer-events-none tracking-tight whitespace-nowrap">
             {ui.promptBadge}
           </span>
         )}
@@ -470,9 +477,7 @@ export default function AdmissionChatbot({
           {/* Header */}
           <div className="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-linear-to-tr from-violet-600 to-cyan-500 flex items-center justify-center font-bold text-white text-xs">
-                AI
-              </div>
+              <StudentChatbotAvatar variant="portrait" />
               <div>
                 <h4 className="font-bold text-xs text-white">{ui.headerTitle}</h4>
                 <div className="flex items-center gap-1.5 mt-0.5">

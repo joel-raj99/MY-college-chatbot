@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import HeroThreeCanvas from '@/components/HeroThreeCanvas';
 import CampusVideoBackdrop from '@/components/CampusVideoBackdrop';
 import AdmissionChatbot from '@/components/AdmissionChatbot';
 import CollegeLogo from '@/components/CollegeLogo';
@@ -51,6 +50,25 @@ export default function Home() {
     if (loading || !db || !pageRef.current) return;
 
     const ctx = gsap.context(() => {
+      // 0. Global Top Scroll Progress Indicator (tracks both scroll down & scroll up)
+      const progressBar = pageRef.current.querySelector('[data-scroll-progress]');
+      if (progressBar) {
+        gsap.fromTo(
+          progressBar,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: pageRef.current,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.2
+            }
+          }
+        );
+      }
+
       // 1. Hero Entrance Stagger Timeline
       const heroItems = gsap.utils.toArray('[data-hero-enter]');
       if (heroItems.length > 0) {
@@ -64,6 +82,27 @@ export default function Home() {
             stagger: 0.12,
             ease: 'power3.out',
             clearProps: 'transform'
+          }
+        );
+      }
+
+      // 1.2. Hero Foreground Scroll Parallax (moves smoothly up/down as you scroll)
+      const heroContent = pageRef.current.querySelector('[data-hero-parallax]');
+      const heroSection = pageRef.current.querySelector('#hero');
+      if (heroContent && heroSection) {
+        gsap.fromTo(
+          heroContent,
+          { y: 0, opacity: 1 },
+          {
+            y: -60,
+            opacity: 0.25,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroSection,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5
+            }
           }
         );
       }
@@ -88,74 +127,86 @@ export default function Home() {
         });
       });
 
-      // 2. Section-wise Scroll Reveal Blocks
+      // 2. Section-wise Bi-directional Scroll Reveal Blocks (plays on scroll down AND reverses/replays on scroll up)
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
         gsap.fromTo(
           el,
-          { y: 42, opacity: 0 },
+          { y: 40, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.85,
+            duration: 0.75,
             ease: 'power3.out',
-            clearProps: 'transform',
             scrollTrigger: {
               trigger: el,
-              start: 'top 84%',
-              once: true
+              start: 'top 90%',
+              end: 'bottom 5%',
+              toggleActions: 'play reverse play reverse'
             }
           }
         );
       });
 
-      // 3. Staggered Grid Cards inside Sections
+      // 3. Staggered Grid Cards inside Sections (bi-directional on scroll up & down)
       gsap.utils.toArray('[data-stagger-group]').forEach((group) => {
         const cards = group.querySelectorAll('[data-stagger-card]');
         if (cards.length > 0) {
           gsap.fromTo(
             cards,
-            { y: 32, opacity: 0, scale: 0.97 },
+            { y: 32, opacity: 0, scale: 0.96 },
             {
               y: 0,
               opacity: 1,
               scale: 1,
-              duration: 0.7,
+              duration: 0.65,
               stagger: 0.08,
               ease: 'power2.out',
-              clearProps: 'transform',
               scrollTrigger: {
                 trigger: group,
-                start: 'top 82%',
-                once: true
+                start: 'top 90%',
+                end: 'bottom 5%',
+                toggleActions: 'play reverse play reverse'
               }
             }
           );
         }
       });
 
-      // 4. Section-wise Continuous Scroll Parallax (Background Videos, Images & Floating Cards)
+      // 4. Section-wise Continuous Scroll Parallax (works seamlessly when scrolling up & down)
       gsap.utils.toArray('[data-parallax]').forEach((el) => {
-        const speed = parseFloat(el.getAttribute('data-parallax') || '16');
+        const speed = parseFloat(el.getAttribute('data-parallax') || '18');
         const triggerSection = el.closest('section') || el;
 
         gsap.fromTo(
           el,
-          { yPercent: -speed * 0.5 },
+          { yPercent: -speed * 0.6 },
           {
-            yPercent: speed * 0.5,
+            yPercent: speed * 0.6,
             ease: 'none',
             scrollTrigger: {
               trigger: triggerSection,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: true
+              scrub: 0.6,
+              invalidateOnRefresh: true
             }
           }
         );
       });
+
+      // Refresh ScrollTrigger measurements once layout/media settle
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
     }, pageRef);
 
-    return () => ctx.revert();
+    const handleLoadRefresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', handleLoadRefresh);
+
+    return () => {
+      window.removeEventListener('load', handleLoadRefresh);
+      ctx.revert();
+    };
   }, [loading, db]);
 
   if (loading || !db) {
@@ -180,6 +231,10 @@ export default function Home() {
 
       {/* Sticky Glassmorphic Navbar */}
       <header className="sticky top-0 z-40 bg-[#060913]/80 backdrop-blur-xl border-b border-white/10 px-6 lg:px-16 h-20 flex items-center justify-between text-white">
+        <div
+          data-scroll-progress
+          className="absolute bottom-0 left-0 right-0 h-[2px] bg-linear-to-r from-blue-500 via-cyan-400 to-violet-500 origin-left scale-x-0 pointer-events-none"
+        />
         <div className="flex items-center gap-3">
           <CollegeLogo name={collegeInfo.name || 'Sandhiya Arts & Science'} />
           <div>
@@ -218,7 +273,7 @@ export default function Home() {
 
       <main className="flex-1">
 
-        {/* SECTION 1: HERO — Three.js 3D Interactive Scene + Background Video + GSAP Entrance + Parallax */}
+        {/* SECTION 1: HERO — Background Video + GSAP Entrance + Parallax */}
         <section id="hero" className="relative min-h-[92vh] flex items-center bg-[#060913] text-white px-6 lg:px-16 py-20 overflow-hidden">
           <CampusVideoBackdrop
             videoSrc="/videos/campus-hero.webm"
@@ -228,10 +283,7 @@ export default function Home() {
             overlayClassName="bg-linear-to-r from-[#060913]/92 via-[#060913]/72 to-[#060913]/45"
           />
 
-          {/* Interactive Three.js 3D Geometric & Particle Layer */}
-          <HeroThreeCanvas />
-
-          <div className="max-w-6xl mx-auto w-full relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div data-hero-parallax className="max-w-6xl mx-auto w-full relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center will-change-transform">
             <div className="lg:col-span-8 space-y-6">
               
 

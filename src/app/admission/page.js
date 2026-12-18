@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import toast from 'react-hot-toast';
 import CollegeLogo from '@/components/CollegeLogo';
 
 export default function OnlineAdmissionPage() {
@@ -80,7 +81,9 @@ export default function OnlineAdmissionPage() {
     e.preventDefault();
     setPaymentError('');
     if (!payerUsername.trim()) {
-      setPaymentError('Please enter your Username / Full Name to proceed with payment.');
+      const msg = 'Please enter your Username / Full Name to proceed with payment.';
+      setPaymentError(msg);
+      toast.error(msg);
       return;
     }
     setShowRazorpayModal(true);
@@ -125,6 +128,7 @@ export default function OnlineAdmissionPage() {
       }));
       setIsProcessingPayment(false);
       setShowRazorpayModal(false);
+      toast.success(`Payment successful! Transaction ID: ${transactionId}`);
     }, 1200);
   };
 
@@ -135,7 +139,9 @@ export default function OnlineAdmissionPage() {
 
     setDocUploadError('');
     if (file.size > 10 * 1024 * 1024) {
-      setDocUploadError(`File "${file.name}" exceeds 10MB limit.`);
+      const msg = `File "${file.name}" exceeds 10MB limit.`;
+      setDocUploadError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -163,8 +169,10 @@ export default function OnlineAdmissionPage() {
           uploadedAt: new Date().toISOString()
         }
       ]);
+      toast.success(`${docLabel} uploaded successfully!`);
     } catch (err) {
       setDocUploadError(err.message);
+      toast.error(err.message);
     } finally {
       setUploadingDocLabel('');
     }
@@ -215,8 +223,10 @@ export default function OnlineAdmissionPage() {
         documents
       };
       setSubmittedRecord(saved);
+      toast.success('Application submitted to Admission Panel Docs!');
     } catch (err) {
       setSubmitError(err.message);
+      toast.error(err.message);
     } finally {
       setIsSubmittingApp(false);
     }
